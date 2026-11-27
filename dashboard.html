@@ -51,11 +51,41 @@
   .m-lab { font-size:11px; color:var(--slate); font-weight:600; text-transform:uppercase; margin-top:3px; }
   .btn-connect { width:100%; padding:12px; background:var(--emerald); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:15px; }
   .btn-connect:hover { opacity:.9; }
+  .mobile-menu-btn { display:none; background:none; border:none; color:var(--dark); font-size:24px; cursor:pointer; z-index:60; position:fixed; top:16px; left:16px; }
+  .mobile-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:90; backdrop-filter: blur(4px); }
+  @media (max-width: 768px) {
+    .app { flex-direction: column; }
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 260px;
+      transform: translateX(-100%);
+      z-index: 100;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .main { flex:1; padding:20px; }
+    .topbar { padding:20px 20px 20px 56px; }
+    .topbar-left h1 { font-size:18px; }
+    .user-chip { font-size:13px; padding:6px 12px; }
+    .avatar { width:30px; height:30px; font-size:12px; }
+    .mobile-menu-btn { display:block; }
+    .mobile-overlay.open { display:block; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .patients { grid-template-columns: 1fr; }
+    .topbar-left h1 { font-size:18px; }
+    .user-chip { font-size:13px; padding:6px 12px; }
+    .avatar { width:30px; height:30px; font-size:12px; }
+    .topbar .btn-connect { font-size:12px; padding:6px 10px; }
+  }
 </style>
 </head>
 <body>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-overlay" onclick="toggleSidebar()"></div>
   <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="logo"><div class="ic">WQ</div><div>WellQ</div></div>
       </div>
@@ -103,6 +133,12 @@ const pacientes = [
 function irADashboard(){ location.href='dashboard.html'; }
 function irAPaciente(){ location.href='paciente.html'; }
 function irASmartwatch(){ location.href='smartwatch.html'; }
+function toggleSidebar(){
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.querySelector('.mobile-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
 const grid=document.getElementById('patients');
 pacientes.forEach(p=>{
   const card=document.createElement('div');
