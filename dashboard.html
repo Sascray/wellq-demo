@@ -3,163 +3,565 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WellQ - Panel Médico</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:#f1f5f9; color:#1e293b; }
-  :root { --emerald:#10b981; --emerald-dark:#047857; --dark:#0f172a; --slate:#64748b; --blue:#3b82f6; --orange:#f59e0b; --purple:#a855f7; --red:#ef4444; }
-  .app { display:flex; height:100vh; overflow:hidden; }
-  .sidebar { width:250px; background:var(--dark); color:#fff; flex-shrink:0; z-index:50; display:flex; flex-direction:column; }
-  .sidebar-header { padding:24px; border-bottom:1px solid rgba(255,255,255,.1); display:flex; align-items:center; gap:10px; }
-  .sidebar .logo { font-size:20px; font-weight:800; color:#fff; }
-  .sidebar .ic { width:36px; height:36px; background:var(--emerald); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; }
-  .sidebar-nav { flex:1; padding:20px 0; overflow-y:auto; }
-  .nav-item { display:flex; align-items:center; gap:14px; padding:14px 24px; color:#94a3b8; text-decoration:none; font-size:14px; font-weight:600; cursor:pointer; transition:.2s; border-left:3px solid transparent; }
-  .nav-item.active { background:rgba(16,185,129,.15); color:#fff; border-left:3px solid var(--emerald); }
-  .nav-item:hover { background:rgba(255,255,255,.05); color:#fff; }
-  .nav-item svg { width:20px; height:20px; }
-  .main { flex:1; overflow-y:auto; background:#f1f5f9; padding:32px; }
-  .topbar { background:#fff; padding:20px 32px; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:40; display:flex; justify-content:space-between; align-items:center; }
-  .topbar-left h1 { font-size:22px; font-weight:700; color:var(--dark); margin-bottom:2px; }
-  .topbar-left p { color:var(--slate); font-size:13px; }
-  .user-chip { display:flex; align-items:center; gap:10px; padding:8px 16px; background:#f1f5f9; border-radius:12px; font-size:14px; font-weight:600; color:var(--dark); }
-  .avatar { width:34px; height:34px; background:var(--emerald); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:24px 0 28px; }
-  .stat { background:#fff; padding:20px; border-radius:16px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); border:1px solid #e2e8f0; position:relative; overflow:hidden; }
-  .stat .bar { position:absolute; left:0; top:0; width:4px; height:100%; }
-  .stat.emerald .bar { background:var(--emerald); }
-  .stat.blue .bar { background:var(--blue); }
-  .stat.orange .bar { background:var(--orange); }
-  .stat.purple .bar { background:var(--purple); }
-  .stat .k { font-size:12px; color:var(--slate); font-weight:700; text-transform:uppercase; margin-bottom:6px; }
-  .stat .v { font-size:30px; font-weight:800; color:var(--dark); margin-bottom:4px; }
-  .stat .c { font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px; }
-  .stat .c.up { color:var(--emerald); }
-  .stat .c.down { color:var(--red); }
-  .sec-title { font-size:18px; font-weight:700; color:var(--dark); margin:28px 0 16px; display:flex; justify-content:space-between; align-items:center; }
-  .patients { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
-  .pcard { background:#fff; border-radius:16px; padding:20px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); border:1px solid #e2e8f0; cursor:pointer; transition:transform .2s; position:relative; }
-  .pcard:hover { transform:translateY(-3px); box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); }
-  .live { position:absolute; top:12px; right:12px; width:10px; height:10px; background:var(--emerald); border-radius:50%; box-shadow:0 0 0 4px rgba(16,185,129,.3); animation:pulse 2s infinite; }
-  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.6} }
-  .p-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
-  .p-name { font-size:17px; font-weight:700; color:var(--dark); }
-  .p-id { font-size:11px; background:#f1f5f9; color:var(--slate); padding:3px 10px; border-radius:8px; margin-top:2px; display:block; }
-  .p-metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
-  .m-item { background:#f1f5f9; padding:14px; border-radius:12px; text-align:center; }
-  .m-val { display:block; font-size:20px; font-weight:800; color:var(--dark); }
-  .m-lab { font-size:11px; color:var(--slate); font-weight:600; text-transform:uppercase; margin-top:3px; }
-  .btn-connect { width:100%; padding:12px; background:var(--emerald); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:15px; }
-  .btn-connect:hover { opacity:.9; }
-  .mobile-menu-btn { display:none; background:none; border:none; color:var(--dark); font-size:24px; cursor:pointer; z-index:60; position:fixed; top:16px; left:16px; }
-  .mobile-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:90; backdrop-filter: blur(4px); }
-  @media (max-width: 768px) {
-    .app { flex-direction: column; }
-    .sidebar {
-      position: fixed;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 260px;
-      transform: translateX(-100%);
-      z-index: 100;
-    }
-    .sidebar.open { transform: translateX(0); }
-    .main { flex:1; padding:20px; }
-    .topbar { padding:20px 20px 20px 56px; }
-    .topbar-left h1 { font-size:18px; }
-    .user-chip { font-size:13px; padding:6px 12px; }
-    .avatar { width:30px; height:30px; font-size:12px; }
-    .mobile-menu-btn { display:block; }
-    .mobile-overlay.open { display:block; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .patients { grid-template-columns: 1fr; }
-    .topbar-left h1 { font-size:18px; }
-    .user-chip { font-size:13px; padding:6px 12px; }
-    .avatar { width:30px; height:30px; font-size:12px; }
-    .topbar .btn-connect { font-size:12px; padding:6px 10px; }
-  }
-</style>
+<meta name="description" content="WellQ · Panel clínico de pacientes conectados a wearables">
+<title>WellQ · Panel Médico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b1424">
+<link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-  <div class="mobile-overlay" onclick="toggleSidebar()"></div>
-  <div class="app">
+  <div class="mobile-overlay"></div>
+
+  <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="logo"><div class="ic">WQ</div><div>WellQ</div></div>
-      </div>
-      <div class="sidebar-nav">
-        <div class="nav-item active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>Dashboard</div>
-        <div class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20h7m-11 0h3m-4 6h3m-11 0h3m-11 6h3"></path></svg>Pacientes</div>
-      </div>
-      <div style="padding:24px; border-top:1px solid rgba(255,255,255,.1);">
-        <div style="font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;">Cuenta</div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div class="avatar">DC</div>
-          <div><div style="font-size:14px; font-weight:700;">Dr. Carlos Méndez</div><div style="font-size:12px; color:#94a3b8;">Cardiología</div></div>
+      <a class="brand" href="dashboard.html" aria-label="WellQ · Inicio">
+        <span class="brand-mark">WQ</span>
+        <span><span class="brand-name">WellQ</span><span class="brand-sub">Clinical Intelligence</span></span>
+      </a>
+
+      <div class="sidebar-label">Clínica</div>
+      <nav aria-label="Navegación principal">
+        <a class="nav-link active" href="dashboard.html" data-nav="dashboard">
+          <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Panel
+        </a>
+        <a class="nav-link" href="#patientsSection" data-nav="patients">
+          <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Pacientes
+        </a>
+        <a class="nav-link" href="#patientsSection" data-nav="alerts">
+          <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Alertas
+          <span class="nav-badge" id="navAlertCount">4</span>
+        </a>
+        <a class="nav-link" href="#" data-nav="devices">
+          <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="5"/><path d="M9 2h6"/><path d="M9 22h6"/><path d="M12 9v3l2 1.5"/></svg>
+          Dispositivos
+        </a>
+      </nav>
+
+      <div class="sidebar-label" style="margin-top:16px;">Demo</div>
+      <a class="nav-link" href="smartwatch.html">
+        <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        Smartwatch
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;opacity:.55;"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+
+      <div class="side-promo">
+        <div class="side-promo-icon">
+          <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/><path d="M5 17v3"/><path d="M3.5 18.5h3"/><path d="M19 14v3"/><path d="M17.5 15.5h3"/></svg>
         </div>
+        <h3>WellQ Wearable</h3>
+        <p>Mira los signos vitales de tus pacientes en el smartwatch, en tiempo real.</p>
+        <a class="btn btn-primary btn-sm" href="smartwatch.html" style="width:100%;">Abrir demo</a>
+      </div>
+
+      <div class="side-user">
+        <span class="avatar">DC</span>
+        <span>
+          <span class="side-user-name">Dr. Carlos Méndez</span>
+          <span class="side-user-role">Cardiología</span>
+        </span>
+        <span class="side-user-dot" title="En línea"></span>
       </div>
     </aside>
-    <main class="main">
-      <div class="topbar">
-        <div class="topbar-left"><h1>Panel Médico</h1><p>Bienvenido de vuelta, Dr. Méndez</p></div>
-        <div class="user-chip"><div class="avatar">DC</div>Dr. Carlos Méndez</div>
-        <div style="margin-left:auto; display:flex; gap:8px;">
-          <button onclick="irADashboard()" class="btn-connect" style="padding:8px 14px; font-size:13px;">Dashboard</button>
-          <button onclick="irAPaciente()" class="btn-connect" style="padding:8px 14px; font-size:13px;">Perfil Paciente</button>
-          <button onclick="irASmartwatch()" class="btn-connect" style="padding:8px 14px; font-size:13px; background:#047857;">Demo Smartwatch</button>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="mobile-toggle" type="button" data-sidebar-toggle aria-label="Abrir menú">
+          <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+
+        <div class="search">
+          <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="globalSearch" type="search" placeholder="Buscar paciente, ID o diagnóstico..." aria-label="Buscar paciente" autocomplete="off" data-global-search>
+          <kbd>/</kbd>
         </div>
-      </div>
-      <div class="stats">
-        <div class="stat emerald"><div class="k">Pacientes activos</div><div class="v">1,247</div><div class="c up">▲ 12% mes pasado</div></div>
-        <div class="stat blue"><div class="k">Dispositivos conectados</div><div class="v">892</div><div class="c up">▲ 5% hoy</div></div>
-        <div class="stat orange"><div class="k">Alertas activas</div><div class="v">3</div><div class="c down">▼ 2 semana</div></div>
-        <div class="stat purple"><div class="k">Promedio pasos</div><div class="v">8,432</div><div class="c up">▲ 8% diario</div></div>
-      </div>
-      <div class="sec-title"><span>Pacientes con dispositivos activos</span></div>
-      <div class="patients" id="patients"></div>
-    </main>
+
+        <div class="topbar-right">
+          <span class="live-pill"><span class="pulse-dot"></span>Datos en vivo</span>
+
+          <div class="dropdown" id="notificationsDropdown">
+            <button class="icon-btn has-new" id="bellBtn" type="button" data-dropdown-toggle aria-label="Ver alertas" aria-expanded="false">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-head">
+                <span class="dropdown-title">Alertas recientes</span>
+                <button class="dropdown-action" id="markRead" type="button">Marcar leídas</button>
+              </div>
+              <div id="notificationList"></div>
+              <a class="dropdown-item" href="#patientsSection" id="seeAllAlerts" style="margin-top:4px;border-top:1px solid #f1f5f9;border-radius:0 0 10px 10px;">
+                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Ver todos los pacientes
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-left:auto;"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <button class="user-chip" type="button" data-toast="Sesión de demo · Dr. Carlos Méndez, Cardiología" data-toast-type="info" aria-label="Perfil del doctor">
+            <span class="avatar">DC</span>
+            <span style="text-align:left;">
+              <span class="user-chip-name">Dr. Carlos Méndez</span>
+              <span class="user-chip-role">Cardiología</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">
+              <span class="pulse-dot"></span>
+              Panel clínico · <span data-today>Hoy</span>
+            </div>
+            <h1 id="greetingTitle">Buenos días, Dr. Méndez</h1>
+            <p id="pageSummary">Revisa el estado de tus pacientes conectados.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline" type="button" id="exportSummary">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Exportar resumen
+            </button>
+            <a class="btn btn-primary" href="smartwatch.html">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="5"/><path d="M9 2h6"/><path d="M9 22h6"/><path d="M12 9v3l2 1.5"/></svg>
+              Abrir smartwatch
+            </a>
+          </div>
+        </div>
+
+        <section class="stats-grid" aria-label="Resumen de la clínica">
+          <article class="stat-card emerald">
+            <div class="stat-top">
+              <span class="stat-icon">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+            </div>
+            <div class="stat-label">Pacientes activos</div>
+            <div class="stat-value"><span data-count="1247" data-count-format="number">1.247</span></div>
+            <div class="stat-delta up">
+              <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
+              12,4% este mes
+            </div>
+          </article>
+
+          <article class="stat-card blue">
+            <div class="stat-top">
+              <span class="stat-icon">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="5"/><path d="M9 2h6"/><path d="M9 22h6"/><path d="M12 9v3l2 1.5"/></svg>
+              </span>
+            </div>
+            <div class="stat-label">Dispositivos conectados</div>
+            <div class="stat-value"><span data-count="892" data-count-format="number">892</span></div>
+            <div class="stat-delta up">
+              <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
+              5,2% hoy
+            </div>
+          </article>
+
+          <article class="stat-card amber">
+            <div class="stat-top">
+              <span class="stat-icon">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              </span>
+            </div>
+            <div class="stat-label">Alertas activas</div>
+            <div class="stat-value"><span id="statAlerts" data-count="4">4</span></div>
+            <div class="stat-delta down">
+              <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              2 nuevas hoy
+            </div>
+          </article>
+
+          <article class="stat-card purple">
+            <div class="stat-top">
+              <span class="stat-icon">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+              </span>
+            </div>
+            <div class="stat-label">Adherencia al tratamiento</div>
+            <div class="stat-value"><span data-count="94">94</span><small>%</small></div>
+            <div class="stat-delta up">
+              <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
+              3,1% esta semana
+            </div>
+          </article>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Actividad de la red</h2>
+                <p>Pasos agregados de todos los wearables · últimos 7 días</p>
+              </div>
+              <span class="live-pill" style="font-size:10px;"><span class="pulse-dot"></span>Semana</span>
+            </div>
+            <div class="panel-body">
+              <div class="activity-chart" id="networkChart" aria-label="Gráfico de actividad semanal"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="alertsPanel">
+            <div class="panel-head">
+              <div>
+                <h2>Alertas prioritarias</h2>
+                <p><span id="alertPanelCount">4</span> pacientes requieren seguimiento</p>
+              </div>
+              <button class="panel-link" type="button" id="viewAllAlerts" style="border:none;background:none;cursor:pointer;padding:0;">Ver todas</button>
+            </div>
+            <div class="panel-body">
+              <div class="alert-list" id="alertList"></div>
+            </div>
+          </section>
+        </div>
+
+        <section id="patientsSection" class="section-anchor">
+          <div class="section-head">
+            <div>
+              <h2>Pacientes monitoreados</h2>
+              <p><span id="patientCount">8</span> pacientes con wearables sincronizados</p>
+            </div>
+            <div class="toolbar">
+              <div class="filter-chips" role="group" aria-label="Filtrar pacientes por estado">
+                <button class="chip active" type="button" data-filter="all">Todos <span class="chip-count" data-count-for="all">8</span></button>
+                <button class="chip" type="button" data-filter="alert">Alertas <span class="chip-count" data-count-for="alert">3</span></button>
+                <button class="chip" type="button" data-filter="attention">Atención <span class="chip-count" data-count-for="attention">1</span></button>
+                <button class="chip" type="button" data-filter="stable">Estables <span class="chip-count" data-count-for="stable">4</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="patients-grid" id="patientsGrid"></div>
+        </section>
+      </main>
+    </div>
   </div>
-<script>
-const pacientes = [
-  {id:"P-001",nombre:"Ana González",edad:54,sexo:"F",dispositivo:"Apple Watch Series 9",diagnostico:"Hipertensión arterial",pasos:8432,pulso:72,spo2:98,temp:36.6},
-  {id:"P-002",nombre:"Roberto Méndez",edad:67,sexo:"M",dispositivo:"Samsung Galaxy Watch 6",diagnostico:"Diabetes tipo 2",pasos:5210,pulso:88,spo2:95,temp:37.1},
-  {id:"P-003",nombre:"Lucía Fernández",edad:41,sexo:"F",dispositivo:"Fitbit Sense 2",diagnostico:"Asma leve",pasos:11200,pulso:64,spo2:99,temp:36.4},
-  {id:"P-004",nombre:"Diego Torres",edad:72,sexo:"M",dispositivo:"Garmin Venu 3",diagnostico:"EPOC",pasos:3400,pulso:94,spo2:92,temp:37.8},
-  {id:"P-005",nombre:"Elena Ruiz",edad:38,sexo:"F",dispositivo:"Google Pixel Watch",diagnostico:"Hipotiroidismo",pasos:9600,pulso:76,spo2:97,temp:36.5},
-  {id:"P-006",nombre:"Carlos Silva",edad:59,sexo:"M",dispositivo:"Huawei Watch GT 4",diagnostico:"Insuficiencia cardíaca",pasos:4100,pulso:102,spo2:93,temp:37.3}
-];
-function irADashboard(){ location.href='dashboard.html'; }
-function irAPaciente(){ location.href='paciente.html'; }
-function irASmartwatch(){ location.href='smartwatch.html'; }
-function toggleSidebar(){
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.querySelector('.mobile-overlay');
-  sidebar.classList.toggle('open');
-  overlay.classList.toggle('open');
-}
-const grid=document.getElementById('patients');
-pacientes.forEach(p=>{
-  const card=document.createElement('div');
-  card.className='pcard';
-  card.innerHTML=`
-    <div class="live"></div>
-    <div class="p-head"><div><div class="p-name">${p.nombre}</div><div class="p-id">${p.id} · ${p.dispositivo}</div></div></div>
-    <div class="p-metrics">
-      <div class="m-item"><span class="m-val">${p.pasos.toLocaleString()}</span><span class="m-lab">Pasos</span></div>
-      <div class="m-item"><span class="m-val">${p.pulso}</span><span class="m-lab">Pulso</span></div>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-      <div>
-        <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Diagnóstico</div>
-        <div style="font-size:14px; color:#1e293b; font-weight:600;">${p.diagnostico}</div>
-      </div>
-      <button class="btn-connect" onclick="location.href='paciente.html?id=${p.id}'">Ver perfil</button>
-    </div>
-  `;
-  grid.appendChild(card);
-});
-</script>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const WQ = window.WellQ;
+      const patients = WQ.patients;
+      const alerts = WQ.getAlerts();
+      const state = { status: 'all', query: '' };
+
+      const grid = document.getElementById('patientsGrid');
+      const searchInput = document.getElementById('globalSearch');
+      const patientCount = document.getElementById('patientCount');
+      const pageSummary = document.getElementById('pageSummary');
+
+      document.getElementById('greetingTitle').textContent = (function () {
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches';
+        return greeting + ', Dr. Méndez';
+      }());
+
+      const alertCount = alerts.length;
+      document.getElementById('navAlertCount').textContent = alertCount;
+      document.getElementById('statAlerts').textContent = alertCount;
+      document.getElementById('alertPanelCount').textContent = alertCount;
+      const newAlerts = alerts.filter(function (a) { return a.status === 'alert'; }).length;
+      pageSummary.textContent = alertCount
+        ? alertCount + ' pacientes requieren seguimiento · ' + newAlerts + ' alertas críticas.'
+        : 'Todos tus pacientes están dentro de los rangos esperados.';
+
+      function sparkline(patient, status) {
+        const points = WQ.getHeartSeries(patient);
+        const values = points.map(function (p) { return p.value; });
+        const min = Math.min.apply(null, values);
+        const max = Math.max.apply(null, values);
+        const range = max - min || 1;
+        const coords = points.map(function (point, index) {
+          const x = (index / (points.length - 1)) * 120;
+          const y = 30 - ((point.value - min) / range) * 25;
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        });
+        const color = status === 'alert' ? '#ef4444' : status === 'attention' ? '#f59e0b' : '#10b981';
+        const id = 'spark-' + patient.id;
+        return '<svg viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">' +
+          '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + color + '" stop-opacity=".22"/>' +
+          '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
+          '</linearGradient></defs>' +
+          '<polygon points="0,32 ' + coords.join(' ') + ' 120,32" fill="url(#' + id + ')"/>' +
+          '<polyline points="' + coords.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+      }
+
+      function patientCard(patient) {
+        const status = WQ.getStatus(patient);
+        return '<article class="patient-card ' + status.className + '" data-id="' + patient.id + '" tabindex="0" role="button" aria-label="Abrir perfil de ' + patient.name + '">' +
+          '<div class="pc-head">' +
+            '<span class="pc-avatar">' + WQ.initials(patient.name) + '</span>' +
+            '<div class="pc-main">' +
+              '<div class="pc-name">' + patient.name + '</div>' +
+              '<div class="pc-meta">' + patient.id + ' · ' + patient.age + ' años · ' + (patient.sex === 'F' ? 'Femenino' : 'Masculino') + '</div>' +
+            '</div>' +
+            '<span class="pc-badge badge-' + status.className + '"><span class="dot"></span>' + status.label + '</span>' +
+          '</div>' +
+          '<div class="pc-diagnosis">' + WQ.icon('activity', 13) + patient.diagnosis + '</div>' +
+          '<div class="pc-metrics">' +
+            '<div class="pc-metric"><div class="pc-metric-value">' + patient.pulse + '<small>bpm</small></div><div class="pc-metric-label">Pulso</div></div>' +
+            '<div class="pc-metric"><div class="pc-metric-value">' + patient.spo2 + '<small>%</small></div><div class="pc-metric-label">SpO₂</div></div>' +
+            '<div class="pc-metric"><div class="pc-metric-value">' + WQ.formatNumber(patient.steps) + '</div><div class="pc-metric-label">Pasos</div></div>' +
+          '</div>' +
+          '<div class="pc-spark">' + sparkline(patient, patient.status) + '</div>' +
+          '<div class="pc-foot">' +
+            '<span class="pc-sync" title="' + patient.device + '">' + WQ.icon('watch', 13) + WQ.timeAgo(patient.lastSync) + '</span>' +
+            '<div class="pc-actions">' +
+              '<button class="btn btn-outline btn-sm btn-icon-only" type="button" data-watch="' + patient.id + '" title="Ver en smartwatch" aria-label="Ver a ' + patient.name + ' en el smartwatch">' + WQ.icon('watch', 15) + '</button>' +
+              '<button class="btn btn-outline btn-sm" type="button" data-profile="' + patient.id + '">Ver perfil</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function normalize(value) {
+        return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      function matches(patient) {
+        const byStatus = state.status === 'all' || patient.status === state.status;
+        const query = normalize(state.query.trim());
+        const byQuery = !query || normalize([patient.name, patient.id, patient.diagnosis, patient.device].join(' ')).indexOf(query) !== -1;
+        return byStatus && byQuery;
+      }
+
+      function renderPatients() {
+        const filtered = patients.filter(matches);
+        grid.innerHTML = filtered.length
+          ? filtered.map(patientCard).join('')
+          : '<div class="empty-state"><div class="empty-icon">' + WQ.icon('search', 22) + '</div><h3>Sin resultados</h3><p>No encontramos pacientes con ese criterio. Prueba con otro nombre, ID o estado.</p></div>';
+        patientCount.textContent = filtered.length;
+
+        grid.querySelectorAll('.patient-card').forEach(function (card) {
+          const id = card.getAttribute('data-id');
+          card.addEventListener('click', function (event) {
+            if (event.target.closest('[data-watch]')) return;
+            window.location.href = 'paciente.html?id=' + encodeURIComponent(id);
+          });
+          card.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              window.location.href = 'paciente.html?id=' + encodeURIComponent(id);
+            }
+          });
+          const watchBtn = card.querySelector('[data-watch]');
+          if (watchBtn) watchBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            window.location.href = 'smartwatch.html?id=' + encodeURIComponent(id);
+          });
+          const profileBtn = card.querySelector('[data-profile]');
+          if (profileBtn) profileBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            window.location.href = 'paciente.html?id=' + encodeURIComponent(id);
+          });
+        });
+      }
+
+      function updateFilterCounts() {
+        ['all', 'alert', 'attention', 'stable'].forEach(function (key) {
+          const count = key === 'all' ? patients.length : patients.filter(function (p) { return p.status === key; }).length;
+          const el = document.querySelector('[data-count-for="' + key + '"]');
+          if (el) el.textContent = count;
+        });
+      }
+
+      function setFilter(status) {
+        state.status = status;
+        document.querySelectorAll('[data-filter]').forEach(function (chip) {
+          chip.classList.toggle('active', chip.getAttribute('data-filter') === status);
+        });
+        renderPatients();
+      }
+
+      document.querySelectorAll('[data-filter]').forEach(function (chip) {
+        chip.addEventListener('click', function () { setFilter(chip.getAttribute('data-filter')); });
+      });
+
+      searchInput.addEventListener('input', function () {
+        state.query = searchInput.value;
+        renderPatients();
+        if (searchInput.value) setActiveNav('patients');
+      });
+
+      function setActiveNav(name) {
+        document.querySelectorAll('[data-nav]').forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('data-nav') === name);
+        });
+      }
+
+      document.querySelectorAll('[data-nav]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          const nav = link.getAttribute('data-nav');
+          if (nav === 'devices') {
+            event.preventDefault();
+            setActiveNav('devices');
+            openDevices();
+            return;
+          }
+          if (nav === 'dashboard') {
+            event.preventDefault();
+            state.query = '';
+            searchInput.value = '';
+            setFilter('all');
+            setActiveNav('dashboard');
+            document.querySelector('.content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (nav === 'patients') {
+            event.preventDefault();
+            state.query = '';
+            searchInput.value = '';
+            setFilter('all');
+            setActiveNav('patients');
+            document.getElementById('patientsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (nav === 'alerts') {
+            event.preventDefault();
+            setFilter('alert');
+            setActiveNav('alerts');
+            document.getElementById('patientsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      function renderNetworkChart() {
+        const data = WQ.getNetworkWeek();
+        const max = Math.max.apply(null, data.map(function (d) { return d.value; }));
+        document.getElementById('networkChart').innerHTML = data.map(function (day, index) {
+          const height = Math.round((day.value / max) * 100);
+          const today = index === data.length - 1;
+          const compact = (day.value / 1000).toFixed(1).replace('.', ',') + 'k';
+          return '<div class="bar-col' + (today ? ' today' : '') + '">' +
+            '<span class="bar-value">' + compact + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="height:' + height + '%" title="' + WQ.formatNumber(day.value) + ' pasos"></div></div>' +
+            '<span class="bar-label">' + day.label + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderAlerts() {
+        const list = document.getElementById('alertList');
+        list.innerHTML = alerts.map(function (alert) {
+          const patient = alert.patient;
+          return '<button class="alert-item ' + alert.status + '" type="button" data-patient="' + patient.id + '">' +
+            '<span class="alert-icon">' + WQ.icon('alert', 16) + '</span>' +
+            '<span class="alert-main">' +
+              '<span class="alert-title">' + alert.title + '</span>' +
+              '<span class="alert-sub">' + alert.reason + '</span>' +
+            '</span>' +
+            '<span class="alert-time">' + WQ.timeAgo(alert.time) + '</span>' +
+          '</button>';
+        }).join('');
+        list.querySelectorAll('[data-patient]').forEach(function (item) {
+          item.addEventListener('click', function () {
+            window.location.href = 'paciente.html?id=' + encodeURIComponent(item.getAttribute('data-patient'));
+          });
+        });
+      }
+
+      function renderNotifications() {
+        const list = document.getElementById('notificationList');
+        list.innerHTML = alerts.slice(0, 4).map(function (alert) {
+          const patient = alert.patient;
+          return '<button class="dropdown-notification" type="button" data-patient="' + patient.id + '" style="border:none;background:none;width:100%;text-align:left;">' +
+            '<span class="alert-icon ' + alert.status + '" style="background:' + (alert.status === 'alert' ? '#fee2e2' : '#fef3c7') + ';color:' + (alert.status === 'alert' ? '#dc2626' : '#b45309') + ';">' + WQ.icon('alert', 14) + '</span>' +
+            '<span class="alert-main"><span class="alert-title">' + alert.title + '</span><span class="alert-sub">' + alert.reason + '</span></span>' +
+            '<span class="alert-time">' + WQ.timeAgo(alert.time) + '</span>' +
+          '</button>';
+        }).join('');
+        list.querySelectorAll('[data-patient]').forEach(function (item) {
+          item.addEventListener('click', function () {
+            window.location.href = 'paciente.html?id=' + encodeURIComponent(item.getAttribute('data-patient'));
+          });
+        });
+      }
+
+      document.getElementById('viewAllAlerts').addEventListener('click', function () {
+        setFilter('alert');
+        setActiveNav('alerts');
+        document.getElementById('patientsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('seeAllAlerts').addEventListener('click', function (event) {
+        event.preventDefault();
+        document.getElementById('notificationsDropdown').classList.remove('open');
+        setFilter('alert');
+        setActiveNav('alerts');
+        document.getElementById('patientsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('markRead').addEventListener('click', function () {
+        document.getElementById('bellBtn').classList.remove('has-new');
+        this.textContent = 'Leídas';
+        this.disabled = true;
+        WQ.ui.toast('Todas las alertas se marcaron como leídas.', 'success');
+      });
+
+      function openDevices() {
+        const body = patients.map(function (patient) {
+          const color = patient.battery > 60 ? '#10b981' : patient.battery > 35 ? '#f59e0b' : '#ef4444';
+          return '<button class="device-row" type="button" data-device-patient="' + patient.id + '" style="width:100%;text-align:left;cursor:pointer;">' +
+            '<span class="device-row-icon">' + WQ.icon('watch', 18) + '</span>' +
+            '<span class="device-row-main"><span class="device-row-name">' + patient.device + '</span><span class="device-row-meta">' + patient.name + ' · ' + WQ.timeAgo(patient.lastSync) + '</span></span>' +
+            '<span class="device-row-batt"><span class="battery-track"><span class="battery-fill" style="width:' + patient.battery + '%;background:' + color + '"></span></span>' + patient.battery + '%</span>' +
+          '</button>';
+        }).join('');
+        const modal = WQ.ui.openModal({
+          title: 'Dispositivos conectados',
+          subtitle: patients.length + ' wearables sincronizados con WellQ',
+          body: body,
+          footer: '<button class="btn btn-primary" type="button" id="closeDevices">Entendido</button>'
+        });
+        modal.querySelector('#closeDevices').addEventListener('click', WQ.ui.closeModal);
+        modal.querySelectorAll('[data-device-patient]').forEach(function (row) {
+          row.addEventListener('click', function () {
+            window.location.href = 'paciente.html?id=' + encodeURIComponent(row.getAttribute('data-device-patient'));
+          });
+        });
+      }
+
+      document.getElementById('exportSummary').addEventListener('click', function () {
+        const rows = [['ID', 'Nombre', 'Edad', 'Sexo', 'Diagnóstico', 'Dispositivo', 'Pulso', 'SpO2', 'Temperatura', 'Pasos', 'Estado']];
+        patients.forEach(function (p) {
+          rows.push([p.id, p.name, p.age, p.sex, p.diagnosis, p.device, p.pulse, p.spo2, p.temp, p.steps, WQ.getStatus(p).label]);
+        });
+        const csv = '\uFEFF' + rows.map(function (row) {
+          return row.map(function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; }).join(';');
+        }).join('\r\n');
+        const date = new Date().toISOString().slice(0, 10);
+        WQ.ui.downloadFile('wellq-resumen-' + date + '.csv', csv, 'text/csv;charset=utf-8');
+        WQ.ui.toast('Resumen de pacientes exportado en CSV.', 'success');
+      });
+
+      renderNetworkChart();
+      renderAlerts();
+      renderNotifications();
+      updateFilterCounts();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const query = urlParams.get('q');
+      if (query) {
+        state.query = query;
+        searchInput.value = query;
+        setActiveNav('patients');
+      }
+      const initialFilter = urlParams.get('filter');
+      if (initialFilter && ['all', 'alert', 'attention', 'stable'].indexOf(initialFilter) !== -1) {
+        setFilter(initialFilter);
+        setActiveNav(initialFilter === 'alert' ? 'alerts' : initialFilter === 'all' ? 'patients' : 'patients');
+      }
+
+      renderPatients();
+    }());
+  </script>
 </body>
 </html>

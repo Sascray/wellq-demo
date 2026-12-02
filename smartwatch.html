@@ -3,174 +3,387 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WellQ - Smartwatch Demo</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:40px; }
-  :root { --emerald:#10b981; --emerald-dark:#047857; --blue:#3b82f6; --orange:#f59e0b; --red:#ef4444; --purple:#a855f7; --slate:#64748b; }
-  .sw-wrap { position:relative; width:100%; max-width:420px; height:700px; display:flex; align-items:center; justify-content:center; }
-  .sw-frame { background:#1e293b; border-radius:40px; padding:24px; width:100%; height:100%; box-shadow:0 50px 100px -20px rgba(0,0,0,0.6); border:14px solid #334155; position:relative; overflow:hidden; display:flex; flex-direction:column; }
-  .sw-crown { position:absolute; top:20px; right:-14px; width:30px; height:30px; background:#94a3b8; border-radius:50%; border:4px solid #1e293b; box-shadow:0 4px 6px -1px rgba(0,0,0,0.4); }
-  .sw-screen { background:#000; border-radius:26px; height:100%; padding:20px; position:relative; overflow:hidden; }
-  .sw-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; }
-  .sw-status { display:flex; gap:8px; }
-  .sw-dot { width:6px; height:6px; border-radius:50%; background:var(--emerald); animation:blink 1.2s infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
-  .sw-batt { font-size:13px; color:var(--emerald); font-weight:700; }
-  .sw-time { font-size:46px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums; margin-bottom:4px; }
-  .sw-date { font-size:15px; color:#94a3b8; margin-bottom:28px; }
-  .sw-card { background:rgba(255,255,255,.06); border-radius:16px; padding:16px; margin-bottom:14px; border:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; align-items:center; }
-  .sw-lab { font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
-  .sw-val { font-size:26px; font-weight:800; color:#fff; }
-  .sw-unit { font-size:13px; color:#94a3b8; margin-left:4px; }
-  .sw-prog { height:7px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; margin-bottom:22px; }
-  .sw-bar { height:100%; background:linear-gradient(90deg,var(--emerald),var(--blue)); border-radius:4px; transition:width .8s ease; }
-  .sw-sleep { display:flex; gap:10px; margin-bottom:20px; }
-  .sw-si { flex:1; background:rgba(255,255,255,.05); border-radius:16px; padding:12px; text-align:center; border:1px solid rgba(255,255,255,.08); }
-  .sw-si-v { font-size:18px; font-weight:800; color:#fff; display:block; margin-bottom:3px; }
-  .sw-si-l { font-size:10px; color:#94a3b8; }
-  .sw-footer { margin-top:auto; padding-top:18px; border-top:1px solid rgba(255,255,255,.1); text-align:center; }
-  .sw-foot .t { font-size:12px; color:#94a3b8; }
-  .sw-close { position:absolute; top:20px; right:-50px; width:40px; height:40px; background:rgba(255,255,255,.1); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; cursor:pointer; }
-  .sw-close:hover { background:rgba(255,255,255,.2); }
-  .sw-ecg { height:60px; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:8px; margin-top:16px; overflow:hidden; position:relative; }
-  .sw-ecg-line { height:44px; width:100%; background:#000; position:relative; overflow:hidden; }
-  .ecg-path { stroke:#ef4444; stroke-width:2.5; fill:none; }
-  @media (max-width: 768px) {
-    body { padding:10px; }
-    .sw-frame { width:100%; max-width:100%; height:100%; border-radius:0; border:none; padding:0; }
-    .sw-screen { border-radius:0; height:100%; padding:20px; }
-    .sw-close { right:-10px; top:-10px; width:36px; height:36px; font-size:16px; }
-    .sw-crown { top:10px; right:-10px; width:26px; height:26px; border-width:3px; }
-    .sw-card { margin-bottom:12px; padding:14px; }
-    .sw-val { font-size:22px; }
-    .sw-lab { font-size:11px; }
-    .sw-time { font-size:36px; }
-    .sw-foot { font-size:11px; }
-  }
-</style>
+<meta name="description" content="WellQ · Demo interactiva del smartwatch con signos vitales en tiempo real">
+<title>WellQ · Smartwatch Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b1424">
+<link rel="stylesheet" href="assets/css/styles.css">
 </head>
-<body>
-  <div class="sw-wrap">
-    <div class="sw-close" onclick="cerrarSmartwatch()">✕</div>
-    <div class="sw-frame">
-      <div class="sw-crown"></div>
-      <div class="sw-screen">
-        <div class="sw-head">
-          <div class="sw-status"><div class="sw-dot"></div><div class="sw-dot"></div><div class="sw-dot"></div></div>
-          <div class="sw-batt" id="sw-batt">94%</div>
-        </div>
-        <div class="sw-time" id="sw-time">10:32</div>
-        <div class="sw-date" id="sw-date">Lun, 23 Oct</div>
+<body class="watch-body">
+  <main class="watch-page">
+    <header class="watch-topbar">
+      <a class="watch-back" href="dashboard.html">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg>
+        Volver al panel
+      </a>
+      <a class="brand" href="dashboard.html" aria-label="WellQ · Inicio">
+        <span class="brand-mark">WQ</span>
+        <span><span class="brand-name">WellQ</span><span class="brand-sub">Wearable demo</span></span>
+      </a>
+      <span class="watch-live"><span class="pulse-dot"></span>En vivo</span>
+    </header>
 
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Frecuencia cardíaca</div>
-            <div class="sw-val" id="sw-pulse">0</div>
-            <div class="sw-unit">bpm</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Saturación O₂</div>
-            <div class="sw-val" id="sw-spo2">0</div>
-            <div class="sw-unit">%</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Temperatura</div>
-            <div class="sw-val" id="sw-temp">0</div>
-            <div class="sw-unit">°C</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Presión sistólica</div>
-            <div class="sw-val" id="sw-sys">0</div>
-            <div class="sw-unit">mmHg</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Presión diastólica</div>
-            <div class="sw-val" id="sw-dia">0</div>
-            <div class="sw-unit">mmHg</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Glucosa</div>
-            <div class="sw-val" id="sw-glucose">0</div>
-            <div class="sw-unit">mg/dL</div>
-          </div>
-        </div>
-        <div class="sw-card">
-          <div>
-            <div class="sw-lab">Pasos hoy</div>
-            <div class="sw-val" id="sw-steps">0</div>
-            <div class="sw-unit">pasos</div>
-          </div>
+    <div class="watch-layout">
+      <section class="watch-copy">
+        <span class="watch-eyebrow">
+          <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/><path d="M5 17v3"/><path d="M3.5 18.5h3"/><path d="M19 14v3"/><path d="M17.5 15.5h3"/></svg>
+          WellQ Wearable · Demo interactiva
+        </span>
+        <h1>Signos vitales,<br>en tiempo real.</h1>
+        <p>Explora cómo el paciente ve sus métricas desde el smartwatch y cómo WellQ las comparte con el panel médico al instante.</p>
+
+        <ul class="watch-features">
+          <li><span class="feature-check"><svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>Pulso, oxígeno, temperatura y presión</li>
+          <li><span class="feature-check"><svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>ECG animado y detección de ritmo</li>
+          <li><span class="feature-check"><svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span>Sincronización directa con el panel médico</li>
+        </ul>
+
+        <div class="watch-patient-card">
+          <span class="avatar" id="patientAvatar">AG</span>
+          <span class="watch-patient-main">
+            <span class="watch-patient-name" id="patientName">Ana González</span>
+            <span class="watch-patient-meta" id="patientMeta">P-001 · Apple Watch Series 9</span>
+          </span>
+          <select class="patient-select" id="patientSelect" aria-label="Cambiar paciente">
+            <option value="P-001">Ana González</option>
+          </select>
         </div>
 
-        <div class="sw-prog"><div class="sw-bar" id="sw-bar" style="width:0%"></div></div>
-
-        <div class="sw-sleep">
-          <div class="sw-si"><div class="sw-si-v" id="sw-sleep">0</div><div class="sw-si-l">min sueño</div></div>
-          <div class="sw-si"><div class="sw-si-v" id="sw-active">0</div><div class="sw-si-l">min activos</div></div>
+        <div class="watch-controls">
+          <a class="btn btn-primary" id="profileLink" href="paciente.html?id=P-001">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Ver perfil completo
+          </a>
+          <button class="btn-glass" id="pauseBtn" type="button">
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            Pausar demo
+          </button>
         </div>
+      </section>
 
-        <div class="sw-foot">
-          <div class="t">WellQ Wearable • <span id="sw-pname">Paciente</span></div>
+      <div class="watch-stage">
+        <div class="watch">
+          <div class="watch-strap top"></div>
+          <div class="watch-crown"></div>
+          <div class="watch-frame">
+            <div class="watch-screen">
+              <div class="w-status">
+                <div class="w-status-left">
+                  <span id="watchTime">09:41</span>
+                  <svg class="icon wifi" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></svg>
+                  <span style="color:#34d399;font-size:7.5px;">WellQ</span>
+                </div>
+                <span class="w-battery"><span id="watchBatteryText">94%</span><span class="w-battery-shell"><span class="w-battery-fill" id="watchBatteryFill" style="width:94%"></span></span></span>
+              </div>
+
+              <div class="w-screens">
+                <section class="w-screen active" data-watch-screen="home">
+                  <div class="w-greeting" id="watchGreeting">Buenos días</div>
+                  <div class="w-name" id="watchName">Ana González</div>
+
+                  <div class="w-hero-metric">
+                    <div class="w-hero-top">
+                      <span class="w-hero-label">
+                        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                        Frecuencia cardíaca
+                      </span>
+                      <span class="w-live-badge">En vivo</span>
+                    </div>
+                    <div class="w-big"><span id="watchPulse">72</span><small>bpm</small></div>
+                    <div class="w-ecg">
+                      <svg id="homeEcg" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="w-mini-grid">
+                    <div class="w-mini">
+                      <div class="w-mini-label">
+                        <svg class="icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.1 6 11.3a6 6 0 0 1-12 0C6 8.8 12 2.7 12 2.7Z"/></svg>
+                        Oxígeno
+                      </div>
+                      <div class="w-mini-value"><span id="watchSpo2">98</span><small>%</small></div>
+                    </div>
+                    <div class="w-mini">
+                      <div class="w-mini-label">
+                        <svg class="icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 1 1 4 0Z"/><path d="M12 9v6"/></svg>
+                        Temperatura
+                      </div>
+                      <div class="w-mini-value"><span id="watchTemp">36.6</span><small>°C</small></div>
+                    </div>
+                  </div>
+
+                  <div class="w-goal">
+                    <div class="w-goal-ring" id="stepsRing" style="--pct:84">
+                      <span class="w-goal-inner" id="stepsRingText">84%</span>
+                    </div>
+                    <div class="w-goal-copy">
+                      <strong id="watchSteps">8.432 <em>pasos</em></strong>
+                      <span>Objetivo diario · 10.000</span>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="w-screen" data-watch-screen="heart">
+                  <div class="w-screen-title">
+                    <h3>Corazón</h3>
+                    <span>Últimas 24 h</span>
+                  </div>
+
+                  <div class="w-heart-ring" id="heartRing" style="--pct:42">
+                    <div class="w-heart-center">
+                      <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                      <div class="w-heart-value" id="watchHeartBig">72</div>
+                      <div class="w-heart-unit">bpm</div>
+                      <div class="w-heart-range" id="watchHeartRange">58–105 bpm</div>
+                    </div>
+                  </div>
+
+                  <div class="w-heart-ecg">
+                    <div class="w-heart-ecg-head"><span>ECG</span><em id="watchRhythm">Ritmo sinusal</em></div>
+                    <svg viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+                      <path id="heartEcg" d="" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </div>
+
+                  <div class="w-vitals-grid">
+                    <div class="w-vital">
+                      <span>Presión arterial</span>
+                      <strong><span id="watchBP">128/82</span> <small>mmHg</small></strong>
+                    </div>
+                    <div class="w-vital">
+                      <span>Glucosa</span>
+                      <strong><span id="watchGlucose">95</span> <small>mg/dL</small></strong>
+                    </div>
+                    <div class="w-vital">
+                      <span>Oxígeno</span>
+                      <strong><span id="watchSpo2Heart">98</span> <small>%</small></strong>
+                    </div>
+                    <div class="w-vital">
+                      <span>Temperatura</span>
+                      <strong><span id="watchTempHeart">36.6</span> <small>°C</small></strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="w-screen" data-watch-screen="activity">
+                  <div class="w-screen-title">
+                    <h3>Actividad</h3>
+                    <span>Hoy</span>
+                  </div>
+
+                  <div class="w-activity-ring" id="activityRing" style="--pct:84">
+                    <div class="w-activity-center">
+                      <svg class="icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.4C4 11.5 3 10.5 3 8c0-2.7 1.5-6 4.5-6C9.4 2 10 3.8 10 5.5c0 3.1-2 5.7-2 8.7V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.4c0-2.1 1-2.5 1-5.5 0-2.7-1.5-6-4.5-6C14.6 6 14 7.8 14 9.5c0 3.1 2 5.7 2 8.7V20a2 2 0 1 0 4 0Z"/></svg>
+                      <div class="w-step-big" id="watchStepsBig">8.432</div>
+                      <div class="w-step-label">pasos</div>
+                      <div class="w-target" id="watchTarget">84% del objetivo</div>
+                    </div>
+                  </div>
+
+                  <div class="w-activity-grid">
+                    <div class="w-activity-item">
+                      <strong id="watchDistance">6,4</strong>
+                      <span>km</span>
+                    </div>
+                    <div class="w-activity-item">
+                      <strong id="watchActive">180</strong>
+                      <span>min activos</span>
+                    </div>
+                    <div class="w-activity-item">
+                      <strong id="watchCalories">337</strong>
+                      <span>kcal</span>
+                    </div>
+                  </div>
+
+                  <div class="w-sleep-card">
+                    <div class="w-sleep-head">
+                      <span>
+                        <svg class="icon" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-1px;"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                        Sueño
+                      </span>
+                      <strong id="watchSleep">7 h 30</strong>
+                    </div>
+                    <div class="w-sleep-bars" id="sleepBars" aria-hidden="true"></div>
+                    <div class="w-sleep-scale"><span>22:00</span><span>02:00</span><span>06:00</span></div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="w-tabs" role="tablist" aria-label="Pantallas del smartwatch">
+                <button class="w-tab active" type="button" data-watch-tab="home" role="tab" aria-selected="true" aria-label="Inicio">
+                  <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                </button>
+                <button class="w-tab" type="button" data-watch-tab="heart" role="tab" aria-selected="false" aria-label="Corazón">
+                  <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                </button>
+                <button class="w-tab" type="button" data-watch-tab="activity" role="tab" aria-selected="false" aria-label="Actividad">
+                  <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.4C4 11.5 3 10.5 3 8c0-2.7 1.5-6 4.5-6C9.4 2 10 3.8 10 5.5c0 3.1-2 5.7-2 8.7V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.4c0-2.1 1-2.5 1-5.5 0-2.7-1.5-6-4.5-6C14.6 6 14 7.8 14 9.5c0 3.1 2 5.7 2 8.7V20a2 2 0 1 0 4 0Z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="watch-strap bottom"></div>
         </div>
       </div>
     </div>
-  </div>
-<script>
-  const pacientes = [
-    {id:"P-001", nombre:"Ana González", edad:54, dispositivo:"Apple Watch Series 9", pasos:8432, pulso:72, spo2:98, temp:36.6, sys:128, dia:82, glucose:95, sueño:450, activo:180, dist:6.4, calidad:"Buena"},
-    {id:"P-002", nombre:"Roberto Méndez", edad:67, dispositivo:"Samsung Galaxy Watch 6", pasos:5210, pulso:88, spo2:95, temp:37.1, sys:145, dia:90, glucose:140, sueño:380, activo:95, dist:4.0, calidad:"Regular"},
-    {id:"P-003", nombre:"Lucía Fernández", edad:41, dispositivo:"Fitbit Sense 2", pasos:11200, pulso:64, spo2:99, temp:36.4, sys:118, dia:75, glucose:88, sueño:520, activo:210, dist:8.6, calidad:"Excelente"},
-    {id:"P-004", nombre:"Diego Torres", edad:72, dispositivo:"Garmin Venu 3", pasos:3400, pulso:94, spo2:92, temp:37.8, sys:160, dia:95, glucose:165, sueño:410, activo:60, dist:2.6, calidad:"Mala"},
-    {id:"P-005", nombre:"Elena Ruiz", edad:38, dispositivo:"Google Pixel Watch", pasos:9600, pulso:76, spo2:97, temp:36.5, sys:122, dia:78, glucose:90, sueño:480, activo:150, dist:7.4, calidad:"Buena"}
-  ];
-  let current = null;
-  let intervalId = null;
-  const params = new URLSearchParams(window.location.search);
-  const pid = params.get('id');
-  if(pid) {
-    current = pacientes.find(p=>p.id===pid);
-  } else {
-    current = pacientes[0];
-  }
 
-  function actualizar(){
-    if(!current) return;
-    const p = current;
-    const ahora = new Date();
-    document.getElementById('sw-time').textContent = ahora.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    document.getElementById('sw-date').textContent = ahora.toLocaleDateString('es-ES',{weekday:'short',month:'short',day:'numeric'});
-    document.getElementById('sw-pname').textContent = p.nombre;
-    document.getElementById('sw-batt').textContent = Math.floor(85 + Math.random()*15) + '%';
-    document.getElementById('sw-pulse').textContent = p.pulso + Math.floor(Math.random()*5 - 2);
-    document.getElementById('sw-spo2').textContent = p.spo2;
-    document.getElementById('sw-temp').textContent = (p.temp + (Math.random()*0.4 - 0.2)).toFixed(1);
-    document.getElementById('sw-sys').textContent = p.sys + Math.floor(Math.random()*3);
-    document.getElementById('sw-dia').textContent = p.dia + Math.floor(Math.random()*3);
-    document.getElementById('sw-glucose').textContent = p.glucose + Math.floor(Math.random()*5 - 2);
-    document.getElementById('sw-steps').textContent = p.pasos.toLocaleString();
-    document.getElementById('sw-sleep').textContent = p.sueño;
-    document.getElementById('sw-active').textContent = p.activo;
-    const pct = Math.min(100, Math.round((p.pasos/10000)*100));
-    document.getElementById('sw-bar').style.width = pct + '%';
-  }
+    <p class="watch-footnote">Los datos son simulados y se actualizan automáticamente cada 2 segundos.</p>
+  </main>
 
-  actualizar();
-  setInterval(actualizar, 3000);
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (function () {
+      'use strict';
 
-  function cerrarSmartwatch(){
-    window.history.back();
-  }
-</script>
+      const WQ = window.WellQ;
+      const params = new URLSearchParams(window.location.search);
+      let current = WQ.getPatient(params.get('id'));
+      let paused = false;
+      let tickCount = 0;
+
+      const select = document.getElementById('patientSelect');
+      select.innerHTML = WQ.patients.map(function (patient) {
+        return '<option value="' + patient.id + '">' + patient.name + '</option>';
+      }).join('');
+
+      function greeting() {
+        const hour = new Date().getHours();
+        return hour < 12 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches';
+      }
+
+      function buildEcg(width) {
+        let x = 0;
+        let d = 'M0 24';
+        const beat = [[8, 24], [3, 20], [4, 27], [3, 2], [3, 30], [3, 21], [12, 24]];
+        while (x < width) {
+          beat.forEach(function (point) {
+            x += point[0];
+            d += ' L' + x + ' ' + point[1];
+          });
+        }
+        return d;
+      }
+
+      function sleepBars() {
+        const heights = [28, 38, 22, 32, 41, 20, 35, 44, 27, 18, 30, 39, 23, 31];
+        document.getElementById('sleepBars').innerHTML = heights.map(function (height) {
+          return '<span style="height:' + height + 'px;"></span>';
+        }).join('');
+      }
+
+      function updatePatientInfo() {
+        select.value = current.id;
+        document.getElementById('patientName').textContent = current.name;
+        document.getElementById('patientMeta').textContent = current.id + ' · ' + current.device;
+        document.getElementById('patientAvatar').textContent = WQ.initials(current.name);
+        document.getElementById('profileLink').href = 'paciente.html?id=' + encodeURIComponent(current.id);
+        document.getElementById('watchName').textContent = current.name.split(' ')[0];
+        document.getElementById('watchGreeting').textContent = greeting();
+        document.title = 'WellQ · Smartwatch de ' + current.name;
+        history.replaceState(null, '', '?id=' + encodeURIComponent(current.id));
+      }
+
+      function updateLiveValues() {
+        if (paused) return;
+        tickCount += 1;
+        const pulse = Math.round(current.pulse + (Math.random() * 4 - 2));
+        const spo2 = Math.max(85, Math.min(100, current.spo2 + (tickCount % 7 === 0 ? -1 : 0)));
+        const temp = (current.temp + (Math.random() * 0.3 - 0.15)).toFixed(1);
+        const glucose = Math.max(60, current.glucose + Math.round(Math.random() * 4 - 2));
+        const battery = Math.max(5, current.battery - Math.floor(tickCount / 45));
+
+        document.getElementById('watchPulse').textContent = pulse;
+        document.getElementById('watchHeartBig').textContent = pulse;
+        document.getElementById('watchSpo2').textContent = spo2;
+        document.getElementById('watchSpo2Heart').textContent = spo2;
+        document.getElementById('watchTemp').textContent = temp.replace('.', ',');
+        document.getElementById('watchTempHeart').textContent = temp.replace('.', ',');
+        document.getElementById('watchBP').textContent = current.sys + '/' + current.dia;
+        document.getElementById('watchGlucose').textContent = glucose;
+        document.getElementById('watchBatteryText').textContent = battery + '%';
+        document.getElementById('watchBatteryFill').style.width = battery + '%';
+        document.getElementById('watchBatteryFill').style.background = battery > 30 ? 'linear-gradient(90deg,#34d399,#10b981)' : 'linear-gradient(90deg,#f87171,#ef4444)';
+
+        const heartPct = Math.min(88, Math.max(14, Math.round(((pulse - 40) / 80) * 100)));
+        document.getElementById('heartRing').style.setProperty('--pct', heartPct);
+
+        const stepsPct = Math.min(100, Math.round((current.steps / 10000) * 100));
+        document.getElementById('stepsRing').style.setProperty('--pct', stepsPct);
+        document.getElementById('stepsRingText').textContent = stepsPct + '%';
+        document.getElementById('activityRing').style.setProperty('--pct', stepsPct);
+        document.getElementById('watchTarget').textContent = stepsPct + '% del objetivo';
+        document.getElementById('watchSteps').innerHTML = WQ.formatNumber(current.steps) + ' <em>pasos</em>';
+        document.getElementById('watchStepsBig').textContent = WQ.formatNumber(current.steps);
+        document.getElementById('watchDistance').textContent = current.distance.toString().replace('.', ',');
+        document.getElementById('watchActive').textContent = current.active;
+        document.getElementById('watchCalories').textContent = WQ.formatNumber(Math.round(current.steps * 0.04));
+        document.getElementById('watchSleep').textContent = Math.floor(current.sleep / 60) + ' h ' + (current.sleep % 60);
+
+        const series = WQ.getHeartSeries(current);
+        const values = series.map(function (point) { return point.value; });
+        document.getElementById('watchHeartRange').textContent = Math.min.apply(null, values) + '–' + Math.max.apply(null, values) + ' bpm';
+        document.getElementById('watchRhythm').textContent = current.diagnosis.indexOf('Arritmia') !== -1 ? 'Ritmo irregular' : current.status === 'alert' ? 'Revisar ritmo' : 'Ritmo sinusal';
+      }
+
+      function updateTime() {
+        const now = new Date();
+        document.getElementById('watchTime').textContent = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      select.addEventListener('change', function () {
+        current = WQ.getPatient(this.value);
+        tickCount = 0;
+        updatePatientInfo();
+        updateLiveValues();
+        document.querySelectorAll('[data-watch-tab]').forEach(function (tab) {
+          tab.classList.toggle('active', tab.getAttribute('data-watch-tab') === 'home');
+          tab.setAttribute('aria-selected', String(tab.getAttribute('data-watch-tab') === 'home'));
+        });
+        document.querySelectorAll('[data-watch-screen]').forEach(function (screen) {
+          screen.classList.toggle('active', screen.getAttribute('data-watch-screen') === 'home');
+        });
+      });
+
+      document.querySelectorAll('[data-watch-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const name = tab.getAttribute('data-watch-tab');
+          document.querySelectorAll('[data-watch-tab]').forEach(function (button) {
+            const active = button === tab;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('[data-watch-screen]').forEach(function (screen) {
+            screen.classList.toggle('active', screen.getAttribute('data-watch-screen') === name);
+          });
+        });
+      });
+
+      document.getElementById('pauseBtn').addEventListener('click', function () {
+        paused = !paused;
+        this.innerHTML = paused
+          ? '<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 14 9-14 9V3Z"/></svg> Reanudar demo'
+          : '<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg> Pausar demo';
+        WQ.ui.toast(paused ? 'Simulación pausada.' : 'Simulación reanudada.', paused ? 'info' : 'success');
+      });
+
+      const homeEcg = buildEcg(300);
+      document.querySelector('#homeEcg path').setAttribute('d', homeEcg);
+      document.getElementById('heartEcg').setAttribute('d', homeEcg);
+      sleepBars();
+      updatePatientInfo();
+      updateLiveValues();
+      updateTime();
+
+      window.setInterval(function () {
+        updateTime();
+        updateLiveValues();
+      }, 2000);
+    }());
+  </script>
 </body>
 </html>
